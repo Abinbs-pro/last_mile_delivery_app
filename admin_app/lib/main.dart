@@ -1,36 +1,28 @@
 // admin_app/lib/main.dart
-import 'package:admin_app/core/constants/themes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/services/supabase_service.dart';
 import 'config/routes.dart';
+import 'config/themes.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SupabaseService.initialize();
-  
-  bool isLoggedIn = false;
-  try {
-    final prefs = await SharedPreferences.getInstance();
-    isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
-  } catch (_) {}
-
-  runApp(ProviderScope(child: AdminApp(isLoggedIn: isLoggedIn)));
+  runApp(const ProviderScope(child: AdminApp()));
 }
 
 class AdminApp extends StatelessWidget {
-  final bool isLoggedIn;
-  const AdminApp({super.key, required this.isLoggedIn});
+  const AdminApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Quick Mile Admin',
-      debugShowCheckedModeBanner: false,
+      title: 'Admin Dashboard',
       theme: AppTheme.lightTheme,
-      initialRoute: isLoggedIn ? '/' : '/onboarding',
+      initialRoute: '/',
       onGenerateRoute: AppRoutes.onGenerateRoute,
+      home: const DashboardScreen(),
     );
   }
 }

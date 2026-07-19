@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:geolocator/geolocator.dart';
 import '../providers/cart_provider.dart';
 import '../services/razorpay_service.dart';
 import 'order_success_screen.dart';
@@ -105,66 +104,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       final expressExtra = _selectedDelivery == 'express' ? 30.0 : 0.0;
       final total = cart.total + expressExtra;
 
-      // ── FIND NEAREST ACTIVE RIDER ────────────────────────
-      String? nearestRiderId;
-      try {
-        final activeRiders = await client
-            .from('rider_locations')
-            .select()
-            .eq('is_active', true);
-
-        if (activeRiders.isNotEmpty) {
-          double minDistance = double.infinity;
-          final restaurantLat = cart.cartList.isNotEmpty 
-              ? cart.cartList.first.food.restaurantLat 
-              : 8.5241;
-          final restaurantLng = cart.cartList.isNotEmpty 
-              ? cart.cartList.first.food.restaurantLng 
-              : 76.9366;
-
-          for (var rider in activeRiders) {
-            final riderLat = (rider['latitude'] as num).toDouble();
-            final riderLng = (rider['longitude'] as num).toDouble();
-
-            final distance = Geolocator.distanceBetween(
-              restaurantLat,
-              restaurantLng,
-              riderLat,
-              riderLng,
-            );
-
-            if (distance < minDistance) {
-              minDistance = distance;
-              nearestRiderId = rider['rider_id']?.toString();
-            }
-          }
-        }
-      } catch (e) {
-        print("Failed to find nearest rider: $e");
-      }
-
-      final deliveryAddress = _addressController.text.trim().isNotEmpty
-          ? _addressController.text.trim()
-          : "Customer Address";
-
       final response = await client
           .from('orders')
           .insert({
             'order_number': 'ORD_${DateTime.now().millisecondsSinceEpoch}',
             'user_id': user.id,
-            'rider_id': nearestRiderId,
 
-            'pickup_address': cart.cartList.isNotEmpty 
-                ? cart.cartList.first.food.restaurantName 
-                : 'Restaurant ABC',
-            'pickup_lat': cart.cartList.isNotEmpty 
-                ? cart.cartList.first.food.restaurantLat 
-                : 8.5241,
-            'pickup_lng': cart.cartList.isNotEmpty 
-                ? cart.cartList.first.food.restaurantLng 
-                : 76.9366,
+            'pickup_address': 'Restaurant ABC',
+            'pickup_lat': 8.5241,
+            'pickup_lng': 76.9366,
 
-            'delivery_address': deliveryAddress,
+            'delivery_address': "Customer Address",
             'delivery_lat': 8.5000,
             'delivery_lng': 76.9500,
 
@@ -176,7 +126,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             'payment_status': _selectedPayment == 'cod' ? 'pending' : 'paid',
 
             'status': 'pending',
-            'is_request_sent': nearestRiderId != null,
           })
           .select()
           .single();
@@ -189,7 +138,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             paymentId: _selectedPayment == 'cod' ? 'COD' : 'ONLINE',
             totalAmount: total,
             itemCount: cart.items.length,
-            address: deliveryAddress,
+            address: "Customer Address",
             deliveryTime: "30 mins",
           ),
         ),

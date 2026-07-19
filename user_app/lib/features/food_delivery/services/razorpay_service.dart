@@ -4,7 +4,7 @@ import 'package:razorpay_flutter/razorpay_flutter.dart';
 /// Razorpay Payment Service
 
 class RazorpayService {
-  static const String _razorpayKey = 'xxxxxx';
+  static const String _razorpayKey = 'rzp_live_ILgsfZCZoFIKMb';
 
   late Razorpay _razorpay;
 
